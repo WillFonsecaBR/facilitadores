@@ -1,5 +1,5 @@
-renomeador
 movimentar
+renomeador
 extrair
 copiador_produtos
 criador_packs
