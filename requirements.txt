@@ -8,3 +8,5 @@ colorama
 PyYAML
 OpenCV
 CustomTkinter
+pandas
+requests
