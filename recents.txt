@@ -1,10 +1,10 @@
-movimentar
-renomeador
-extrair
 copiador_produtos
+movimentar
 criador_packs
-compactador_packs
+renomeador
 organizador_conferencia
+extrair
+compactador_packs
 renomeador_packs
 limpador
 exclusao_massiva
