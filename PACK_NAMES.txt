@@ -13,7 +13,8 @@ AI: AI Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 VIRAL: Viral Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 MUSIC: Music Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 ENGLISH_LEARN: English Learning Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
-WORKS: Construction Work Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
+WORKS: Work Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
+CONSTRUCTION: Construction Work Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 GYM: Gym Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 ANATOMY: Anatomy Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 WEAPONS: Weapons Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
@@ -45,7 +46,7 @@ PRODUCTS: Product Demo Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 FRIGHTS: Jump Scare Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 MONEY: Money Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 LUST: Seductive Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
-BABIES: Baby Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
+BABIES: Funny Baby Videos Pack #{NUMERO} - {QTD_VIDEOS} Clips
 MOVIES: Movie Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 COUPLES: Couple Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
 COUPLES: Products Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
@@ -67,3 +68,4 @@ MEMES_BR: Pack de Memes BR #{NUMERO} - {QTD_VIDEOS} Vídeos
 FILMES:  Pack de Filmes BR #{NUMERO} - {QTD_VIDEOS} Vídeos
 FILMES:  Pack de Filmes #{NUMERO} - {QTD_VIDEOS} Vídeos
 LIFESTYLE: Lifestyle Video Pack #{NUMERO} - {QTD_VIDEOS} Clips
+COLORING: Coloring Video Pack #{NUMERO} - {QTD_VIDEOS} Clips

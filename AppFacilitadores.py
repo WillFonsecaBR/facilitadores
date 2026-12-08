@@ -1,14 +1,13 @@
 import os
 import sys
-
 import customtkinter as ctk
-
 from src.compactador_packs import CompactadorPacksFrame
 from src.conferencia_videos import ConferenciaVideosFrame
 from src.copiador_produtos import CopiadorProdutosFrame
 from src.criador_de_packs import CriadorPacksFrame
 from src.exclusao_massiva import ExclusaoMassivaFrame
 from src.extrair_arquivos import ExtrairArquivosFrame
+from src.extrator_frames import ExtratorFramesFrame
 from src.limpador_urls import LimpadorUrlsFrame
 from src.movimentar_videos import MovimentarVideosFrame
 from src.organizador_conferencia import OrganizadorConferenciaFrame
@@ -22,22 +21,21 @@ from src.transferidor import FileTransferFrame
 class AppFacilitadores(ctk.CTk):
     def __init__(self):
         super().__init__()
-
         self.title("FACILITADORES | Suite de Automação")
         self.geometry("1200x800")
-        
+
         # Cores Padrão Dashboard Pro
         self.bg_color = "#0f0f0f"
         self.card_color = "#1a1a1a"
         self.accent_color = "#3498db"
         self.hover_color = "#2980b9"
-        
+
         ctk.set_appearance_mode("dark")
-        
+
         # Arquivo para persistência do histórico de abertura
         self.recents_file = "recents.txt"
         self.recents = self.load_recents()
-        
+
         # Layout Grid Principal
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -47,22 +45,22 @@ class AppFacilitadores(ctk.CTk):
         self.sidebar.grid(row=0, column=0, sticky="nsew")
         self.sidebar.grid_rowconfigure(10, weight=1)
 
-        self.logo = ctk.CTkLabel(self.sidebar, text="FACILITADORES", 
-                                font=ctk.CTkFont(family="Segoe UI", size=24, weight="bold"),
-                                text_color=self.accent_color)
+        self.logo = ctk.CTkLabel(self.sidebar, text="FACILITADORES",
+                                 font=ctk.CTkFont(family="Segoe UI", size=24, weight="bold"),
+                                 text_color=self.accent_color)
         self.logo.grid(row=0, column=0, padx=20, pady=(40, 50))
 
-        self.btn_menu = ctk.CTkButton(self.sidebar, text="  🏠  Dashboard", 
-                                     anchor="w", height=45, corner_radius=8,
-                                     fg_color=self.accent_color, font=("Segoe UI", 13, "bold"),
-                                     command=self.show_main_menu)
+        self.btn_menu = ctk.CTkButton(self.sidebar, text="  🏠  Dashboard",
+                                      anchor="w", height=45, corner_radius=8,
+                                      fg_color=self.accent_color, font=("Segoe UI", 13, "bold"),
+                                      command=self.show_main_menu)
         self.btn_menu.grid(row=1, column=0, padx=20, pady=10, sticky="ew")
 
-        self.btn_sair = ctk.CTkButton(self.sidebar, text="  🚪  Sair", 
-                                     anchor="w", height=45, corner_radius=8,
-                                     fg_color="transparent", border_width=1, border_color="#333",
-                                     hover_color="#e74c3c", font=("Segoe UI", 13),
-                                     command=self.quit)
+        self.btn_sair = ctk.CTkButton(self.sidebar, text="  🚪  Sair",
+                                      anchor="w", height=45, corner_radius=8,
+                                      fg_color="transparent", border_width=1, border_color="#333",
+                                      hover_color="#e74c3c", font=("Segoe UI", 13),
+                                      command=self.quit)
         self.btn_sair.grid(row=11, column=0, padx=20, pady=20, sticky="ew")
 
         # --- ÁREA CENTRAL ---
@@ -108,7 +106,8 @@ class AppFacilitadores(ctk.CTk):
         """Renderiza a barra superior com botão de voltar."""
         top_bar = ctk.CTkFrame(self.main_container, fg_color="transparent")
         top_bar.pack(fill="x", padx=20, pady=10)
-        btn_voltar = ctk.CTkButton(top_bar, text="← Voltar ao Dashboard", width=150, 
+
+        btn_voltar = ctk.CTkButton(top_bar, text="← Voltar ao Dashboard", width=150,
                                    fg_color="transparent", border_width=1, border_color="#333",
                                    command=self.show_main_menu)
         btn_voltar.pack(side="left")
@@ -116,11 +115,11 @@ class AppFacilitadores(ctk.CTk):
     def show_main_menu(self):
         """Exibe o Dashboard principal com os cards das ferramentas ordenados por uso recente."""
         self.clear_container()
-        
+
         header_frame = ctk.CTkFrame(self.main_container, fg_color="transparent")
         header_frame.pack(fill="x", padx=30, pady=(30, 20))
-        
-        ctk.CTkLabel(header_frame, text="Minhas Ferramentas", 
+
+        ctk.CTkLabel(header_frame, text="Minhas Ferramentas",
                      font=ctk.CTkFont(size=26, weight="bold")).pack(side="left")
 
         menu_scroll = ctk.CTkScrollableFrame(self.main_container, fg_color="transparent")
@@ -130,6 +129,7 @@ class AppFacilitadores(ctk.CTk):
         opcoes = [
             ("❌ EXCLUSÃO MASSIVA", "exclusao_massiva", "Exclusão ultra rápida e definitiva de arquivos e pastas em massa (CUIDADO!)"),
             ("COPIADOR DE PRODUTOS", "copiador_produtos", "Copia aleatoriamente 20 vídeos de cada pack para a pasta de produtos organizada por nicho"),
+            ("EXTRATOR DE FRAMES", "extrator_frames", "Extrai a foto de um tempo escolhido de todos os vídeos de uma pasta"),
             ("COMPACTADOR DE PACKS", "compactador_packs", "Compacta e criptografa pastas de packs em formato TAR.GZ com senhas de 30 caracteres"),
             ("ORGANIZADOR DE CONFERÊNCIA", "organizador_conferencia", "Organiza vídeos ou imagens da raiz em pastas dedicadas com subpastas internas"),
             ("RENOMEADOR DE PACKS", "renomeador_packs", "Renomeia pastas principais e subpastas movendo imagens para 00 - IMAGENS"),
@@ -148,7 +148,7 @@ class AppFacilitadores(ctk.CTk):
 
         # Algoritmo de Ordenação Dinâmica (MRU - Most Recently Used)
         posicao_recentes = {id_op: idx for idx, id_op in enumerate(self.recents)}
-        
+
         def sort_key(item):
             id_op = item[1]
             if id_op in posicao_recentes:
@@ -160,7 +160,7 @@ class AppFacilitadores(ctk.CTk):
         for nome, id_op, desc in opcoes_ordenadas:
             # Lógica de destaque visual do último programa utilizado
             is_last_used = (len(self.recents) > 0 and id_op == self.recents[0])
-            
+
             # Definição de cores dinâmicas para os cards e botões de acordo com o uso
             if id_op == "exclusao_massiva":
                 # Tema Vermelho de Perigo Permanente (Sempre Vermelho!)
@@ -190,18 +190,17 @@ class AppFacilitadores(ctk.CTk):
                 btn_hover = "#2980b9"
                 btn_text_color = "white"
 
-            item_frame = ctk.CTkFrame(menu_scroll, height=85, corner_radius=12, 
+            item_frame = ctk.CTkFrame(menu_scroll, height=85, corner_radius=12,
                                       fg_color=card_bg, border_color=border_color, border_width=border_width)
             item_frame.pack(fill="x", padx=10, pady=6)
             item_frame.pack_propagate(False)
 
             info_frame = ctk.CTkFrame(item_frame, fg_color="transparent")
             info_frame.pack(side="left", padx=25, fill="y")
-            
-            ctk.CTkLabel(info_frame, text=nome, font=ctk.CTkFont(size=16, weight="bold"), 
+
+            ctk.CTkLabel(info_frame, text=nome, font=ctk.CTkFont(size=16, weight="bold"),
                          text_color=title_color).pack(pady=(18, 2), anchor="w")
-            
-            ctk.CTkLabel(info_frame, text=desc, font=ctk.CTkFont(size=12), 
+            ctk.CTkLabel(info_frame, text=desc, font=ctk.CTkFont(size=12),
                          text_color="#777").pack(anchor="w")
 
             # Lógica de roteamento
@@ -209,6 +208,8 @@ class AppFacilitadores(ctk.CTk):
                 cmd_original = self.abrir_exclusao_massiva
             elif id_op == "copiador_produtos":
                 cmd_original = self.abrir_copiador_produtos
+            elif id_op == "extrator_frames":
+                cmd_original = self.abrir_extrator_frames
             elif id_op == "compactador_packs":
                 cmd_original = self.abrir_compactador_packs
             elif id_op == "organizador_conferencia":
@@ -233,7 +234,7 @@ class AppFacilitadores(ctk.CTk):
                 cmd_original = self.abrir_extrair
             else:
                 cmd_original = lambda n=nome: self.tela_em_breve(n)
-            
+
             # Cria um comando envelopado para registrar o uso antes de abrir a tela
             def criar_comando(op_id, cmd_base):
                 return lambda: [self.registrar_abertura(op_id), cmd_base()]
@@ -245,7 +246,6 @@ class AppFacilitadores(ctk.CTk):
             btn.pack(side="right", padx=25, pady=25)
 
     # --- FUNÇÕES DE ABERTURA DE MÓDULOS ---
-
     def abrir_exclusao_massiva(self):
         self.clear_container()
         self.render_top_bar()
@@ -256,6 +256,12 @@ class AppFacilitadores(ctk.CTk):
         self.clear_container()
         self.render_top_bar()
         frame = CopiadorProdutosFrame(self.main_container)
+        frame.pack(fill="both", expand=True, padx=20, pady=10)
+
+    def abrir_extrator_frames(self):
+        self.clear_container()
+        self.render_top_bar()
+        frame = ExtratorFramesFrame(self.main_container)
         frame.pack(fill="both", expand=True, padx=20, pady=10)
 
     def abrir_compactador_packs(self):
@@ -327,13 +333,14 @@ class AppFacilitadores(ctk.CTk):
     def tela_em_breve(self, nome):
         self.clear_container()
         self.render_top_bar()
+
         msg_frame = ctk.CTkFrame(self.main_container, fg_color="transparent")
         msg_frame.pack(expand=True)
-        
-        ctk.CTkLabel(msg_frame, text=f"A ferramenta '{nome}'\nestá em fase de desenvolvimento.", 
+
+        ctk.CTkLabel(msg_frame, text=f"A ferramenta '{nome}'\nestá em fase de desenvolvimento.",
                      font=("Segoe UI", 18, "bold")).pack(pady=10)
-        
         ctk.CTkButton(msg_frame, text="Voltar ao Dashboard", command=self.show_main_menu).pack(pady=20)
+
 
 if __name__ == "__main__":
     app = AppFacilitadores()

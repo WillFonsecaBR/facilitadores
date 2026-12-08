@@ -4,10 +4,11 @@ LÓGICA:
 1. VARREDURA: Identifica todas as pastas que contêm vídeos diretamente ou em subpastas.
 2. SELEÇÃO ALEATÓRIA: Seleciona exatamente 20 vídeos aleatórios de cada pasta de pack.
 3. MAPEAMENTO DE NICHOS: Identifica o Nicho (1º nível abaixo da raiz) e a pasta do Pack,
-   ignorando qualquer pasta intermediária e recriando a estrutura dentro de '00_PRODUTOS'.
+   recriando a estrutura dentro de uma pasta com o mesmo nome da pasta de origem,
+   localizada na pasta de destino escolhida.
 4. CÓPIA EM BUFFER (STREAMING): Copia os arquivos em blocos de 1MB para permitir pausa e parada instantânea.
-5. GERAÇÃO DE ÍNDICES TXT: Cria automaticamente um arquivo "[NOME_DO_NICHO].txt" dentro de cada pasta
-   de nicho listando todos os packs contidos nela.
+5. GERAÇÃO DE ÍNDICE TXT: Cria um único arquivo "INDICE_PACKS.txt" na pasta principal de destino,
+   listando os packs copiados agrupados por nicho.
 6. TRAVAS DE SEGURANÇA MÁXIMA (NO-ESCAPE):
    - Bloqueia o fechamento da janela (Alt+F4 / Botão X) enquanto o processo estiver rodando.
    - Desabilita recursivamente todos os botões e menus de navegação externos ao frame.
@@ -35,7 +36,7 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
         self.start_time = 0
         self.root_dir = None
         self.dest_dir = None
-        self.dest_base = None  # NOVO: pasta de destino escolhida pelo usuário (opcional)
+        self.dest_base = None  # NOVO: pasta de destino escolhida pelo usuário
         self.root_window = None
         self.original_close_handler = None
         self.current_process = None
@@ -81,7 +82,7 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
                                       command=self.select_dest_folder, fg_color="#3d3d3d", width=160)
         self.btn_dest.pack(side="left")
 
-        self.lbl_dest = ctk.CTkLabel(dest_subframe, text="Padrão: Pasta Raiz/00_PRODUTOS", text_color="gray")
+        self.lbl_dest = ctk.CTkLabel(dest_subframe, text="Selecione a pasta onde será criada a pasta com o nome da origem", text_color="gray")
         self.lbl_dest.pack(side="left", padx=10)
 
         # Terminal de Logs
@@ -204,8 +205,12 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
             messagebox.showwarning("Aviso", "Selecione uma pasta raiz válida.")
             return
 
-        # ALTERADO: usa a pasta de destino escolhida; se não houver escolha, mantém o padrão 00_PRODUTOS
-        self.dest_dir = self.dest_base if self.dest_base else self.root_dir / "00_PRODUTOS"
+        if not self.dest_base or not self.dest_base.exists():  # ALTERADO
+            messagebox.showwarning("Aviso", "Selecione a pasta de destino.")
+            return
+
+        # ALTERADO: cria uma pasta com o mesmo nome da pasta de origem, dentro do destino escolhido
+        self.dest_dir = self.dest_base / self.root_dir.name
         try:
             self.dest_dir.mkdir(parents=True, exist_ok=True)
         except Exception as e:
@@ -226,7 +231,7 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
         # Bloqueia controles internos
         self.btn_start.configure(state="disabled")
         self.btn_origin.configure(state="disabled")
-        self.btn_dest.configure(state="disabled")  # NOVO
+        self.btn_dest.configure(state="disabled")
         self.btn_pause.configure(state="normal", text="PAUSAR")
         self.btn_stop.configure(state="normal")
 
@@ -262,7 +267,7 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
                 if self.stop_requested:
                     break
 
-                # ALTERADO: ignora a pasta de destino escolhida, o 00_PRODUTOS e pastas ocultas
+                # Ignora a pasta de destino escolhida, o 00_PRODUTOS e pastas ocultas
                 if "00_PRODUTOS" in root or f"{os.sep}." in root or root.startswith(str(self.dest_dir)):
                     continue
 
@@ -357,24 +362,30 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
                 tempo_restante = time.strftime("%M:%S", time.gmtime(restante))
                 self.ui_stats_text = f"Copiados: {copiados}/{total_arquivos_fila} | Erros: {erros} | Tempo: {tempo_decorrido} | Restante: ~{tempo_restante}"
 
-            # --- NOVA FUNCIONALIDADE: GERAÇÃO DE ÍNDICES TXT POR NICHO ---
+            # ÍNDICE ÚNICO NA PASTA PRINCIPAL CRIADA, COM TODOS OS PACKS
             if copiados > 0 and not self.stop_requested:
-                self.log("\nGerando arquivos de índice TXT para cada nicho...")
-                for nicho_dir in self.dest_dir.iterdir():
+                self.log("\nGerando arquivo de índice TXT na pasta principal...")
+                linhas_indice = []
+                for nicho_dir in sorted(self.dest_dir.iterdir()):
                     if nicho_dir.is_dir():
-                        nicho_name = nicho_dir.name
-                        # Lista apenas as subpastas (packs), ignorando arquivos de texto existentes
-                        packs_no_nicho = [p.name for p in nicho_dir.iterdir() if p.is_dir()]
+                        packs_no_nicho = sorted(p.name for p in nicho_dir.iterdir() if p.is_dir())
                         if packs_no_nicho:
-                            txt_path = nicho_dir / f"{nicho_name}.txt"
-                            try:
-                                with open(txt_path, "w", encoding="utf-8") as f_txt:
-                                    f_txt.write(f"--- PACKS NO NICHO: {nicho_name} ---\n")
-                                    for p_name in sorted(packs_no_nicho):
-                                        f_txt.write(f"{p_name}\n")
-                                self.log(f"  -> Criado índice: {txt_path.name} ({len(packs_no_nicho)} packs listados)")
-                            except Exception as e:
-                                self.log(f"Erro ao criar índice {nicho_name}.txt: {e}")
+                            linhas_indice.append(f"[{nicho_dir.name}]")
+                            linhas_indice.extend(packs_no_nicho)
+                            linhas_indice.append("")
+
+                if linhas_indice:
+                    txt_path = self.dest_dir / "INDICE_PACKS.txt"
+                    try:
+                        with open(txt_path, "w", encoding="utf-8") as f_txt:
+                            f_txt.write(f"--- PACKS COPIADOS EM: {self.dest_dir.name} ---\n\n")
+                            f_txt.write("\n".join(linhas_indice) + "\n")
+                        total_packs_indice = sum(
+                            1 for linha in linhas_indice if linha and not linha.startswith("[")
+                        )
+                        self.log(f"  -> Criado índice: {txt_path.name} ({total_packs_indice} packs listados)")
+                    except Exception as e:
+                        self.log(f"Erro ao criar arquivo de índice: {e}")
 
             # Resumo Final
             duracao = time.strftime('%H:%M:%S', time.gmtime(time.time() - self.start_time))
@@ -383,7 +394,7 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
             self.log(f"Duração Total: {duracao}")
             self.log(f"Vídeos Copiados com Sucesso: {copiados}")
             self.log(f"Falhas/Erros: {erros}")
-            self.log(f"Produtos salvos em: {self.dest_dir.name}/")
+            self.log(f"Produtos salvos em: {self.dest_dir}")
             self.log("=" * 40)
 
         except Exception as e:
@@ -419,7 +430,7 @@ class CopiadorProdutosFrame(ctk.CTkFrame):
         # Libera controles de navegação e inputs internos
         self.btn_start.configure(state="normal")
         self.btn_origin.configure(state="normal")
-        self.btn_dest.configure(state="normal")  # NOVO
+        self.btn_dest.configure(state="normal")
         self.btn_pause.configure(state="disabled")
         self.btn_stop.configure(state="disabled")
 

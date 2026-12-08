@@ -1,9 +1,11 @@
-copiador_produtos
-movimentar
-criador_packs
-renomeador
-organizador_conferencia
 extrair
+extrator_frames
+copiador_produtos
+criador_packs
+movimentar
+renomeador
+imagens
+organizador_conferencia
 compactador_packs
 renomeador_packs
 limpador
